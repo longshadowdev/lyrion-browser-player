@@ -1,17 +1,17 @@
 <?xml version="1.0"?>
 <extension>
-	<id>041eba33-ad2e-447f-8853-ad0dab9ebb3a</id>
-	<name>PLUGIN_BROWSERPLAYER</name>
-	<module>Plugins::BrowserPlayer::Plugin</module>
-	<version>0.0.0</version>
-	<description>PLUGIN_BROWSERPLAYER_DESC</description>
-	<creator>longshadowdev</creator>
-	<homepageURL>https://github.com/longshadowdev/lyrion-browser-player</homepageURL>
-	<optionsURL>plugins/BrowserPlayer/settings/basic.html</optionsURL>
-	<defaultState>enabled</defaultState>
-	<targetApplication>
-		<id>Lyrion Music Server</id>
-		<minVersion>8.3</minVersion>
-		<maxVersion>*</maxVersion>
-	</targetApplication>
+  <id>041eba33-ad2e-447f-8853-ad0dab9ebb3a</id>
+  <name>PLUGIN_BROWSERPLAYER</name>
+  <module>Plugins::BrowserPlayer::Plugin</module>
+  <version>0.1.0</version>
+  <description>PLUGIN_BROWSERPLAYER_DESC</description>
+  <creator>longshadowdev</creator>
+  <homepageURL>https://github.com/longshadowdev/lyrion-browser-player</homepageURL>
+  <optionsURL>plugins/BrowserPlayer/settings/basic.html</optionsURL>
+  <defaultState>enabled</defaultState>
+  <targetApplication>
+    <id>Lyrion Music Server</id>
+    <minVersion>8.3</minVersion>
+    <maxVersion>*</maxVersion>
+  </targetApplication>
 </extension>

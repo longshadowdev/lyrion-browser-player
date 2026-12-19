@@ -5,17 +5,17 @@
 	The release workflow updates version, url and sha. Don't edit those by hand.
 -->
 <extensions>
-	<details>
-		<title lang="EN">BrowserPlayer</title>
-	</details>
-	<plugins>
-		<plugin name="BrowserPlayer" version="0.0.0" minTarget="8.3" maxTarget="*">
-			<title lang="EN">BrowserPlayer</title>
-			<desc lang="EN">Use any web browser as a Lyrion player.</desc>
-			<creator>longshadowdev</creator>
-			<link>https://github.com/longshadowdev/lyrion-browser-player</link>
-			<url>https://github.com/longshadowdev/lyrion-browser-player/releases/download/0.0.0/BrowserPlayer-0.0.0.zip</url>
-			<sha>0000000000000000000000000000000000000000</sha>
-		</plugin>
-	</plugins>
+  <details>
+    <title lang="EN">BrowserPlayer</title>
+  </details>
+  <plugins>
+    <plugin name="BrowserPlayer" version="0.1.0" minTarget="8.3" maxTarget="*">
+      <title lang="EN">BrowserPlayer</title>
+      <desc lang="EN">Use any web browser as a Lyrion player.</desc>
+      <creator>longshadowdev</creator>
+      <link>https://github.com/longshadowdev/lyrion-browser-player</link>
+      <url>https://github.com/longshadowdev/lyrion-browser-player/releases/download/0.1.0/BrowserPlayer-0.1.0.zip</url>
+      <sha>7b757b85ace12b7232b745d5e84e4781adb44d20</sha>
+    </plugin>
+  </plugins>
 </extensions>
