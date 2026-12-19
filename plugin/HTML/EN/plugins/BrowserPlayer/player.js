@@ -1,27 +1,44 @@
 // Browser Player for Lyrion Music Server.
 //
-// Registers this browser as a Lyrion player through the plugin's
-// /browserplayer/api endpoint, long-polls it for commands (play, pause,
-// volume...), plays the stream LMS serves at /stream.mp3 in an <audio>
-// element, and reports playback events back. The normal Lyrion web UI is
-// shown in a full-page iframe with this player selected.
+// Loaded into the Material skin's page through Material's custom.js (see
+// MaterialHook.pm). Registers this browser as a Lyrion player through the
+// plugin's /browserplayer/api endpoint, long-polls it for commands (play,
+// pause, volume...), plays the stream LMS serves at /stream.mp3 in an
+// <audio> element, and reports playback events back.
 (() => {
 	'use strict';
+
+	if (window.lyrionBrowserPlayer) return;     // loaded twice
 
 	const API = '/browserplayer/api';
 	const POLL_TIMEOUT = 35000;     // the server holds polls for 20s
 	const STATE_EVERY = 5000;       // progress reports while playing
 
-	const audio = document.getElementById('audio');
-	const frame = document.getElementById('ui');
-	const badge = document.getElementById('badge');
-	const label = document.getElementById('label');
-	const overlay = document.getElementById('overlay');
-	const enable = document.getElementById('enable');
+	const audio = document.createElement('audio');
+	audio.id = 'lyrion-browser-player-audio';
+	audio.preload = 'auto';
+	audio.style.display = 'none';
+	document.body.appendChild(audio);
+
+	// Shown only when the browser refuses to start audio without a click.
+	const overlay = document.createElement('div');
+	overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;display:none;align-items:center;' +
+		'justify-content:center;background:rgba(0,0,0,.6);cursor:pointer';
+	const enable = document.createElement('button');
+	enable.type = 'button';
+	enable.textContent = 'Click to play music in this browser';
+	enable.style.cssText = 'font:18px system-ui,sans-serif;padding:14px 24px;border:0;border-radius:8px;' +
+		'background:#2196f3;color:#fff;cursor:pointer';
+	overlay.appendChild(enable);
+	document.body.appendChild(overlay);
+	const showOverlay = show => { overlay.style.display = show ? 'flex' : 'none'; };
 
 	const id = playerId();
 	const tab = Math.random().toString(36).slice(2) + Date.now().toString(36);
 	let name = defaultName();
+
+	// For debugging (and tests): which player this browser is.
+	window.lyrionBrowserPlayer = { id, get name() { return name; } };
 
 	let alive = true;
 	let seq = 0;                    // id of the stream the server last sent
@@ -69,24 +86,19 @@
 		return os ? `${browser} on ${os}` : browser;
 	}
 
-	// --- status display ---------------------------------------------------
+	// --- status --------------------------------------------------------------
 
-	let shrinkTimer = null;
-
+	// No UI of its own inside Material: the state goes on <html data-browser-player>
+	// (handy for debugging and tests) and changes are logged to the console.
 	function setStatus(state, text) {
-		text = text || name;
-		if (badge.dataset.state === state && label.textContent === text) return;
-		badge.dataset.state = state;
-		badge.className = state;
-		label.textContent = text;
-		clearTimeout(shrinkTimer);
-		if (state !== 'error') shrinkTimer = setTimeout(() => badge.classList.add('small'), 5000);
+		if (document.documentElement.dataset.browserPlayer === state) return;
+		document.documentElement.dataset.browserPlayer = state;
+		console.info(`Browser Player: ${text || state} (${name}, ${id})`);
 	}
 
 	function showStatus() {
 		if (!alive) return;
-		if (started && !audio.paused && !stopped) setStatus('playing', `Playing on ${name}`);
-		else setStatus('connected', `This browser is player “${name}”`);
+		setStatus(started && !audio.paused && !stopped ? 'playing' : 'connected');
 	}
 
 	// --- server communication ---------------------------------------------
@@ -140,7 +152,7 @@
 				if (!hello.ok) throw new Error('server could not add the player');
 				delay = 1000;
 				showStatus();
-				if (!frame.getAttribute('src')) loadUi();
+				if (wantSelect) selectInMaterial();
 
 				let reset = false;
 				while (alive && !reset) {
@@ -152,7 +164,7 @@
 				}
 			} catch (e) {
 				if (!alive) return;
-				setStatus('error', 'Can’t reach the Lyrion server, retrying…');
+				setStatus('error', 'can’t reach the Lyrion server, retrying');
 				await sleep(delay);
 				delay = Math.min(delay * 2, 15000);
 			}
@@ -203,7 +215,7 @@
 		case 'replaced':
 			alive = false;
 			stopAudio();
-			setStatus('error', 'This player is now open in another tab');
+			setStatus('replaced', 'this player is now open in another tab');
 			break;
 		}
 		showStatus();
@@ -222,12 +234,12 @@
 	function tryPlay() {
 		audio.play().then(() => {
 			blocked = false;
-			overlay.classList.remove('show');
+			showOverlay(false);
 		}).catch(err => {
 			// Autoplay blocked: the user has to interact with the page first.
 			if (err && err.name === 'NotAllowedError') {
 				blocked = true;
-				overlay.classList.add('show');
+				showOverlay(true);
 			}
 		});
 	}
@@ -236,7 +248,7 @@
 
 	audio.addEventListener('playing', () => {
 		if (stopped) return;
-		overlay.classList.remove('show');
+		showOverlay(false);
 		if (!started) {
 			started = true;
 			report('started');
@@ -311,44 +323,31 @@
 	}
 
 	enable.addEventListener('click', () => {
-		overlay.classList.remove('show');
+		showOverlay(false);
 		unlock();
 	});
 
-	// --- media keys / lock screen controls --------------------------------
+	// --- selecting this player in Material ------------------------------------
 
-	if ('mediaSession' in navigator) {
-		const actions = {
-			play: () => rpc(['pause', '0']),
-			pause: () => rpc(['pause', '1']),
-			nexttrack: () => rpc(['playlist', 'index', '+1']),
-			previoustrack: () => rpc(['playlist', 'index', '-1']),
-		};
-		for (const [action, fn] of Object.entries(actions)) {
-			try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) { /* unsupported */ }
-		}
-	}
+	// /browserplayer redirects to /material/?browserplayer: select this browser
+	// as Material's current player once Material lists it.
+	const wantSelect = new URLSearchParams(location.search).has('browserplayer');
+	let selectTimer = null;
 
-	// --- the Lyrion UI ----------------------------------------------------
-
-	async function loadUi() {
-		let ui = new URLSearchParams(location.search).get('ui');
-		// Only same-server paths, e.g. ?ui=/material/ or ?ui=/
-		if (!ui || !/^\/(?![\/\\])/.test(ui)) {
-			ui = await fetch('/material/', { method: 'HEAD' })
-				.then(r => (r.ok ? '/material/' : '/'))
-				.catch(() => '/');
-		}
-		frame.addEventListener('load', () => {
-			try {
-				const doc = frame.contentDocument;
-				for (const type of ['pointerdown', 'keydown', 'touchend']) {
-					doc.addEventListener(type, unlock, true);
-				}
-				if (doc.title) document.title = doc.title;
-			} catch (e) { /* not same-origin */ }
-		});
-		frame.src = ui + (ui.includes('?') ? '&' : '?') + 'player=' + encodeURIComponent(id);
+	function selectInMaterial() {
+		if (selectTimer) return;
+		const until = Date.now() + 30000;
+		selectTimer = setInterval(() => {
+			const bus = window.bus;
+			const players = bus && bus.$store && bus.$store.state && bus.$store.state.players;
+			const current = bus && bus.$store && bus.$store.state.player;
+			if (players && players.some(p => p.id === id)) {
+				if (!current || current.id !== id) bus.$emit('setPlayer', id);
+				clearInterval(selectTimer);
+			} else if (Date.now() > until) {
+				clearInterval(selectTimer);
+			}
+		}, 500);
 	}
 
 	window.addEventListener('pagehide', () => {

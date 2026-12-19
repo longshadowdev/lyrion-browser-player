@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-// End-to-end test: open the player page in headless Chromium, check the
-// browser appears as an LMS player, then drive playback through JSON-RPC and
-// check the page's <audio> element follows.
+// End-to-end test: open Material in headless Chromium, check the browser
+// appears as an LMS player, then drive playback through JSON-RPC and check the
+// page's <audio> element follows.
 //
 //   LMS_HTTP=9100 node t/browser-test.js
 //
-// Needs a running dev server with t/music scanned, and Playwright
-// (require('playwright')) with Chromium. Run by t/smoke.sh when available.
+// Needs a running dev server with t/music scanned and Material installed (t/smoke.sh
+// uses the stand-in in t/fake-material), and Playwright (require('playwright'))
+// with Chromium. Run by t/smoke.sh when available.
 'use strict';
 
 const { chromium } = require('playwright');
@@ -49,9 +50,11 @@ async function waitFor(fn, desc, timeout = 10000) {
 	page.on('pageerror', e => check(false, `page error: ${e.message}`));
 
 	try {
+		// /browserplayer is a shortcut to Material that also selects this browser.
 		await page.goto(`${base}/browserplayer`);
-		const mac = await page.evaluate(() => localStorage.getItem('browserplayer.id'));
-		check(/^02(:[0-9a-f]{2}){5}$/.test(mac || ''), `page created player id ${mac}`);
+		check(page.url().endsWith('/material/?browserplayer'), `/browserplayer opens Material (${page.url()})`);
+		const mac = await waitFor(() => page.evaluate(() => window.lyrionBrowserPlayer && window.lyrionBrowserPlayer.id), 'player script to load in Material');
+		check(/^02(:[0-9a-f]{2}){5}$/.test(mac || ''), `player script loaded in Material, player id ${mac}`);
 
 		const player = await waitFor(async () => {
 			const r = await rpc('', ['players', 0, 50]);
@@ -65,10 +68,23 @@ async function waitFor(fn, desc, timeout = 10000) {
 		}, 'player to take the browser-suggested name');
 		check(named, `player takes the browser-suggested name (${named})`);
 
-		const ui = await page.$eval('#ui', f => f.getAttribute('src'));
-		check(ui && ui.includes(`player=${encodeURIComponent(mac)}`), `UI iframe selects the player (${ui})`);
+		const selected = await waitFor(() => page.evaluate(id => window.bus.selected.includes(id), mac), 'Material to select the player');
+		check(selected, 'Material selects the player when opened via /browserplayer');
 
-		const audio = () => page.$eval('#audio', a => ({
+		// Plain /material/ in another browser: also a player, but not selected.
+		const other = await (await browser.newContext()).newPage();
+		await other.goto(`${base}/material/`);
+		const otherId = await waitFor(() => other.evaluate(() => window.lyrionBrowserPlayer && window.lyrionBrowserPlayer.id), 'player script in a second browser');
+		const otherListed = await waitFor(async () => {
+			const r = await rpc('', ['players', 0, 50]);
+			return (r.players_loop || []).some(p => p.playerid === otherId);
+		}, 'second browser to appear');
+		check(otherId && otherId !== mac && otherListed, `a second browser on /material/ is another player (${otherId})`);
+		await new Promise(r => setTimeout(r, 1500));
+		check((await other.evaluate(() => window.bus.selected.length)) === 0, 'plain /material/ does not change the selected player');
+		await other.close();
+
+		const audio = () => page.$eval('#lyrion-browser-player-audio', a => ({
 			src: a.getAttribute('src') || '', time: a.currentTime, paused: a.paused, volume: a.volume,
 		}));
 		const status = async () => rpc(mac, ['status', '-', 1, 'tags:a']);
@@ -123,8 +139,8 @@ async function waitFor(fn, desc, timeout = 10000) {
 
 		// Rename in LMS: the page picks up the new name.
 		await rpc(mac, ['name', 'Kitchen Laptop']);
-		await waitFor(async () => (await page.textContent('#label')).includes('Kitchen Laptop'), 'rename to reach the page');
-		check((await page.textContent('#label')).includes('Kitchen Laptop'), 'page shows the new player name');
+		const renamed = await waitFor(() => page.evaluate(() => window.lyrionBrowserPlayer.name === 'Kitchen Laptop'), 'rename to reach the page');
+		check(renamed, 'page picks up the new player name');
 
 		// Leaving the page disconnects the player.
 		await page.goto('about:blank');

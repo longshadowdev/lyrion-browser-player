@@ -6,16 +6,16 @@ PLUGIN_BROWSERPLAYER
 	EN	Browser Player
 
 PLUGIN_BROWSERPLAYER_DESC
-	EN	Use any web browser as a Lyrion player. Open http://<server>:9000/browserplayer and the browser appears in the player list.
+	EN	Use any web browser as a Lyrion player. Every browser with the Material skin open appears in the player list.
 
 PLUGIN_BROWSERPLAYER_OPEN
-	EN	Player page
+	EN	Use this browser
 
 PLUGIN_BROWSERPLAYER_OPEN_DESC
-	EN	Open this page in any browser (on this or another device) to make that browser a player. The page shows the normal Lyrion web interface with the browser selected as the player. Keep the tab open while it plays. Rename the player in its player settings.
+	EN	Every browser with the Material skin open is a player while the tab stays open. Rename or hide these players like any other in the player settings. The link opens Material with this browser selected as the player (the short address is /browserplayer). Requires the Material skin.
 
 PLUGIN_BROWSERPLAYER_OPEN_LINK
-	EN	Open the browser player
+	EN	Open Material and play here
 
 PLUGIN_BROWSERPLAYER_CONNECTED
 	EN	Connected browsers

@@ -2,8 +2,8 @@ package Plugins::BrowserPlayer::Plugin;
 
 # BrowserPlayer - Use any web browser as a Lyrion player.
 #
-# Open http://<server>:9000/browserplayer in a browser and that browser shows
-# up as a player in every Lyrion app. See Bridge.pm for how it works.
+# Every browser with the Material skin open shows up as a player in every
+# Lyrion app. See MaterialHook.pm and Bridge.pm for how it works.
 #
 # This program is free software; you can redistribute it and/or
 # modify it under the terms of the GNU General Public License,
@@ -33,6 +33,12 @@ sub initPlugin {
 	}
 
 	$class->SUPER::initPlugin(@_);
+}
+
+# After every plugin's initPlugin, so Material (if installed) has loaded.
+sub postinitPlugin {
+	require Plugins::BrowserPlayer::MaterialHook;
+	Plugins::BrowserPlayer::MaterialHook::install();
 }
 
 sub shutdownPlugin {
