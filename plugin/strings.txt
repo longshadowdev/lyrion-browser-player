@@ -1,0 +1,18 @@
+# String tokens for __NAME__.
+# Format: TOKEN on its own line, then one line per language: <TAB>LANG<TAB>text
+# Indentation MUST be tabs. Every token should have at least an EN entry.
+
+PLUGIN___UCNAME__
+	EN	__NAME__
+
+PLUGIN___UCNAME___DESC
+	EN	__DESCRIPTION__
+
+PLUGIN___UCNAME___HELLO
+	EN	Hello from __NAME__
+
+PLUGIN___UCNAME___GREETING
+	EN	Greeting
+
+PLUGIN___UCNAME___GREETING_DESC
+	EN	The text shown in the album info menu item added by this plugin.

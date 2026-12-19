@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<extension>
+	<id>__UUID__</id>
+	<name>PLUGIN___UCNAME__</name>
+	<module>Plugins::__NAME__::Plugin</module>
+	<!-- Loaded in the scanner process too. Remove if you don't need a post-scan hook. -->
+	<importmodule>Plugins::__NAME__::Importer</importmodule>
+	<version>0.0.0</version>
+	<description>PLUGIN___UCNAME___DESC</description>
+	<creator>__AUTHOR__</creator>
+	<homepageURL>https://github.com/__REPO__</homepageURL>
+	<optionsURL>plugins/__NAME__/settings/basic.html</optionsURL>
+	<defaultState>enabled</defaultState>
+	<targetApplication>
+		<id>Lyrion Music Server</id>
+		<minVersion>8.3</minVersion>
+		<maxVersion>*</maxVersion>
+	</targetApplication>
+</extension>

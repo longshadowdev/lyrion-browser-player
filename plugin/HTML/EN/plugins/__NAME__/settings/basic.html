@@ -1,0 +1,7 @@
+[% PROCESS settings/header.html %]
+
+	[% WRAPPER setting title="PLUGIN___UCNAME___GREETING" desc="PLUGIN___UCNAME___GREETING_DESC" %]
+		<input type="text" class="stdedit" name="pref_greeting" id="greeting" value="[% prefs.pref_greeting | html %]" size="40">
+	[% END %]
+
+[% PROCESS settings/footer.html %]

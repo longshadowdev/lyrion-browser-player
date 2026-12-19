@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+	Add the raw URL of this file to LMS (Settings > Manage Plugins > Additional Repositories):
+	https://raw.githubusercontent.com/__REPO__/main/repo.xml
+	The release workflow updates version, url and sha. Don't edit those by hand.
+-->
+<extensions>
+	<details>
+		<title lang="EN">__NAME__</title>
+	</details>
+	<plugins>
+		<plugin name="__NAME__" version="0.0.0" minTarget="8.3" maxTarget="*">
+			<title lang="EN">__NAME__</title>
+			<desc lang="EN">__DESCRIPTION__</desc>
+			<creator>__AUTHOR__</creator>
+			<link>https://github.com/__REPO__</link>
+			<url>https://github.com/__REPO__/releases/download/0.0.0/__NAME__-0.0.0.zip</url>
+			<sha>0000000000000000000000000000000000000000</sha>
+		</plugin>
+	</plugins>
+</extensions>
