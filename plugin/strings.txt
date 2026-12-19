@@ -1,18 +1,24 @@
-# String tokens for __NAME__.
+# String tokens for BrowserPlayer.
 # Format: TOKEN on its own line, then one line per language: <TAB>LANG<TAB>text
 # Indentation MUST be tabs. Every token should have at least an EN entry.
 
-PLUGIN___UCNAME__
-	EN	__NAME__
+PLUGIN_BROWSERPLAYER
+	EN	Browser Player
 
-PLUGIN___UCNAME___DESC
-	EN	__DESCRIPTION__
+PLUGIN_BROWSERPLAYER_DESC
+	EN	Use any web browser as a Lyrion player. Open http://<server>:9000/browserplayer and the browser appears in the player list.
 
-PLUGIN___UCNAME___HELLO
-	EN	Hello from __NAME__
+PLUGIN_BROWSERPLAYER_OPEN
+	EN	Player page
 
-PLUGIN___UCNAME___GREETING
-	EN	Greeting
+PLUGIN_BROWSERPLAYER_OPEN_DESC
+	EN	Open this page in any browser (on this or another device) to make that browser a player. The page shows the normal Lyrion web interface with the browser selected as the player. Keep the tab open while it plays. Rename the player in its player settings.
 
-PLUGIN___UCNAME___GREETING_DESC
-	EN	The text shown in the album info menu item added by this plugin.
+PLUGIN_BROWSERPLAYER_OPEN_LINK
+	EN	Open the browser player
+
+PLUGIN_BROWSERPLAYER_CONNECTED
+	EN	Connected browsers
+
+PLUGIN_BROWSERPLAYER_NONE
+	EN	None right now.

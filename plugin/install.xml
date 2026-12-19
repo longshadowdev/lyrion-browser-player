@@ -1,15 +1,13 @@
 <?xml version="1.0"?>
 <extension>
-	<id>__UUID__</id>
-	<name>PLUGIN___UCNAME__</name>
-	<module>Plugins::__NAME__::Plugin</module>
-	<!-- Loaded in the scanner process too. Remove if you don't need a post-scan hook. -->
-	<importmodule>Plugins::__NAME__::Importer</importmodule>
+	<id>041eba33-ad2e-447f-8853-ad0dab9ebb3a</id>
+	<name>PLUGIN_BROWSERPLAYER</name>
+	<module>Plugins::BrowserPlayer::Plugin</module>
 	<version>0.0.0</version>
-	<description>PLUGIN___UCNAME___DESC</description>
-	<creator>__AUTHOR__</creator>
-	<homepageURL>https://github.com/__REPO__</homepageURL>
-	<optionsURL>plugins/__NAME__/settings/basic.html</optionsURL>
+	<description>PLUGIN_BROWSERPLAYER_DESC</description>
+	<creator>longshadowdev</creator>
+	<homepageURL>https://github.com/longshadowdev/lyrion-browser-player</homepageURL>
+	<optionsURL>plugins/BrowserPlayer/settings/basic.html</optionsURL>
 	<defaultState>enabled</defaultState>
 	<targetApplication>
 		<id>Lyrion Music Server</id>

@@ -33,10 +33,19 @@ jobs:
           LMS_DIR: ${{ runner.temp }}/slimserver
         run: scripts/check.sh
 
-      - name: Smoke test (boot LMS with the plugin and scan)
+      # Used by t/browser-test.js (end-to-end playback in headless Chromium).
+      - name: Install Playwright
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir pw && cd pw && npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: Smoke test (boot LMS with the plugin, scan, play in a browser)
         working-directory: ${{ runner.temp }}/plugin
         env:
           LMS_DIR: ${{ runner.temp }}/slimserver
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
         run: scripts/smoke-test.sh
 
       - name: Upload LMS logs on failure
