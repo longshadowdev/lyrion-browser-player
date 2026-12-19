@@ -3,7 +3,7 @@
   <id>041eba33-ad2e-447f-8853-ad0dab9ebb3a</id>
   <name>PLUGIN_BROWSERPLAYER</name>
   <module>Plugins::BrowserPlayer::Plugin</module>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>PLUGIN_BROWSERPLAYER_DESC</description>
   <creator>longshadowdev</creator>
   <homepageURL>https://github.com/longshadowdev/lyrion-browser-player</homepageURL>
