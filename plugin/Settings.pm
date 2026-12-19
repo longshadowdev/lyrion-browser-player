@@ -1,34 +1,30 @@
-package Plugins::__NAME__::Settings;
+package Plugins::BrowserPlayer::Settings;
+
+# Settings > Plugins > Browser Player: explains how to open the player page
+# and lists the browsers that are connected right now.
 
 use strict;
 
 use base qw(Slim::Web::Settings);
 
-use Slim::Utils::Log;
-use Slim::Utils::Prefs;
-
-my $log   = logger('plugin.__LCNAME__');
-my $prefs = preferences('plugin.__LCNAME__');
-
 sub name {
-	return Slim::Web::HTTP::CSRF->protectName('PLUGIN___UCNAME__');
+	return Slim::Web::HTTP::CSRF->protectName('PLUGIN_BROWSERPLAYER');
 }
 
 sub page {
-	return Slim::Web::HTTP::CSRF->protectURI('plugins/__NAME__/settings/basic.html');
-}
-
-# Prefs listed here are saved automatically from form fields named pref_<name>.
-sub prefs {
-	return ( $prefs, qw(greeting) );
+	return Slim::Web::HTTP::CSRF->protectURI('plugins/BrowserPlayer/settings/basic.html');
 }
 
 sub handler {
 	my ( $class, $client, $params, $callback, @args ) = @_;
 
-	if ( $params->{saveSettings} ) {
-		main::INFOLOG && $log->is_info && $log->info('Saving settings');
-	}
+	$params->{browsers} = [
+		sort { lc $a->{name} cmp lc $b->{name} }
+		map {
+			my $player = Slim::Player::Client::getClient($_->{id});
+			{ id => $_->{id}, name => ($player ? $player->name : $_->{name}) || $_->{id} };
+		} Plugins::BrowserPlayer::Bridge::sessions()
+	];
 
 	return $class->SUPER::handler( $client, $params, $callback, @args );
 }

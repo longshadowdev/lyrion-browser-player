@@ -1,5 +1,49 @@
 # AGENTS.md
 
+## This plugin: Browser Player
+
+Makes a web browser a Lyrion player. See README.md for the user view.
+
+| File | Role |
+| --- | --- |
+| `plugin/Bridge.pm` | One SlimProto client connection (to our own port 3483) per browser; turns `strm`/`audg`/`setd` frames into JSON commands, browser events into `STAT` frames. Serves `/browserplayer` (page) and `/browserplayer/api` (long-poll JSON) as raw HTTP functions |
+| `plugin/Player.pm` | Player class (a `Slim::Player::SqueezePlay`), registered for HELO device id 113 with `Slimproto->addPlayerClass`. `canDirectStream` is 0 so LMS always proxies streams |
+| `plugin/HTML/EN/plugins/BrowserPlayer/index.html` | The page: full-window iframe with the LMS UI, status dot, "enable audio" overlay. Served by `Bridge::handlePage`, not the template engine |
+| `plugin/HTML/EN/plugins/BrowserPlayer/player.js` | Browser side: player id in localStorage, long poll, `<audio>` element, event reports, autoplay unlock, Media Session |
+| `plugin/Settings.pm` | Settings page: link to the player page, connected browsers |
+| `plugin/custom-convert.conf` | `flc flc browserplayer *`: re-encode FLAC for this model, so seeks start with a FLAC header (LMS loads `custom-convert.conf` from plugin roots) |
+| `t/browser-test.js` | End-to-end Playwright test (register, play, pause, volume, next track, end, rename, leave). Run by `t/smoke.sh` when `require('playwright')` works; set `NODE_PATH` if it isn't global |
+| `t/music/` | Two 4-second FLAC tones |
+
+Protocol notes (how the bridge behaves like squeezelite):
+- `strm s` → JSON `play` with the `/stream.mp3?player=<mac>` path, and `STMc` at once.
+  Browser `playing` → `STMs`. Browser `ended` → `STMd` (LMS then sends the next `strm s`);
+  if no new stream comes within 1.5 s → `STMu` (playlist over).
+- Every STAT event is ignored by LMS until an `STMc` has been sent for the player.
+- Send `STMt` about once a second while a stream is active: LMS's elapsed time comes only
+  from STAT frames.
+- Volume: `audg` carries a 16.16 linear gain, which maps directly onto `audio.volume`.
+- Name: LMS asks with `setd` id 0. Reply with the browser's suggested name if LMS only has
+  its placeholder (the model name, maybe with a number), else reply empty so LMS sends its
+  stored name. Echo a `setd` with a value back as `SETD`, like squeezelite.
+- Each browser event carries the stream `seq`. Events for an older stream are ignored.
+- A browser that hasn't polled for 45 s is dropped (socket closed → LMS disconnects the player).
+
+Gotchas found here:
+- When seeking a FLAC file that's passed through (`flc flc * *` = `-`), LMS streams from a
+  frame boundary with no FLAC header (FLAC has no `getInitialAudioBlock`). Browsers reject
+  that (`MEDIA_ERR_SRC_NOT_SUPPORTED`), hence `custom-convert.conf`. MP3 seeks are fine.
+- `.html` files under `HTML/EN/plugins/<Name>/` are not served unless registered with
+  `Slim::Web::Pages->addPageFunction`. `.js` and `.css` files are served as static files.
+- Raw HTTP functions (`Slim::Web::Pages->addRawFunction`) can answer later: keep
+  `$httpClient`/`$response` and call `Slim::Web::HTTP::addHTTPResponse` when ready. That's how
+  the long poll works. Check `$httpClient->connected` first.
+- Headless Chromium without a sound card plays audio instantly (a 4 s track "ends" at once).
+  Launch it with `--disable-audio-output` to get a real-time clock. Headless Chromium also
+  ignores `--autoplay-policy`, so to test blocked autoplay, stub `HTMLMediaElement.play`.
+
+---
+
 Guide for AI coding agents (and humans) working on this Lyrion Music Server (LMS) plugin.
 `CLAUDE.md` and `.github/copilot-instructions.md` point here. Keep this file up to date when
 you learn something non-obvious about LMS.

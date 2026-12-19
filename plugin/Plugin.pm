@@ -1,6 +1,9 @@
-package Plugins::__NAME__::Plugin;
+package Plugins::BrowserPlayer::Plugin;
 
-# __NAME__ - __DESCRIPTION__
+# BrowserPlayer - Use any web browser as a Lyrion player.
+#
+# Open http://<server>:9000/browserplayer in a browser and that browser shows
+# up as a player in every Lyrion app. See Bridge.pm for how it works.
 #
 # This program is free software; you can redistribute it and/or
 # modify it under the terms of the GNU General Public License,
@@ -11,59 +14,31 @@ use strict;
 use base qw(Slim::Plugin::Base);
 
 use Slim::Utils::Log;
-use Slim::Utils::Prefs;
-use Slim::Utils::Strings qw(cstring);
 
-# Log category: enable debug output in Settings > Advanced > Logging,
-# or start the server with --debug plugin.__LCNAME__=debug
 my $log = Slim::Utils::Log->addLogCategory({
-	category     => 'plugin.__LCNAME__',
+	category     => 'plugin.browserplayer',
 	defaultLevel => 'WARN',
-	description  => 'PLUGIN___UCNAME__',
-});
-
-# Prefs live in <prefsdir>/plugin/__LCNAME__.prefs (YAML).
-my $prefs = preferences('plugin.__LCNAME__');
-
-$prefs->init({
-	greeting => 'Hello',
+	description  => 'PLUGIN_BROWSERPLAYER',
 });
 
 sub initPlugin {
 	my $class = shift;
 
-	# Web settings page (Settings > Plugins > __NAME__). Server process only.
-	if ( main::WEBUI ) {
-		require Plugins::__NAME__::Settings;
-		Plugins::__NAME__::Settings->new();
-	}
+	require Plugins::BrowserPlayer::Bridge;
+	Plugins::BrowserPlayer::Bridge::init();
 
-	# Example: add an item to every album's "More" / info menu.
-	# Material, the Default web skin, Squeezeplay devices and the CLI
-	# (`albuminfo items`) all render info providers.
-	Slim::Menu::AlbumInfo->registerInfoProvider( __LCNAME__ => (
-		after => 'top',
-		func  => \&albumInfoMenu,
-	) );
+	if ( main::WEBUI ) {
+		require Plugins::BrowserPlayer::Settings;
+		Plugins::BrowserPlayer::Settings->new();
+	}
 
 	$class->SUPER::initPlugin(@_);
 }
 
-sub getDisplayName { 'PLUGIN___UCNAME__' }
-
-# Return undef to show nothing, or a hashref (or arrayref of hashrefs) of
-# XMLBrowser/OPML-style items.
-sub albumInfoMenu {
-	my ( $client, $url, $album, $remoteMeta, $tags ) = @_;
-
-	return unless $album;
-
-	main::DEBUGLOG && $log->is_debug && $log->debug('Album info menu for album ' . $album->id);
-
-	return {
-		type => 'text',
-		name => $prefs->get('greeting') . ': ' . $album->title,
-	};
+sub shutdownPlugin {
+	Plugins::BrowserPlayer::Bridge::shutdown();
 }
+
+sub getDisplayName { 'PLUGIN_BROWSERPLAYER' }
 
 1;

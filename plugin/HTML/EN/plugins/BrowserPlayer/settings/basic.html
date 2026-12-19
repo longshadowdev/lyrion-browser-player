@@ -1,0 +1,15 @@
+[% PROCESS settings/header.html %]
+
+	[% WRAPPER setting title="PLUGIN_BROWSERPLAYER_OPEN" desc="PLUGIN_BROWSERPLAYER_OPEN_DESC" %]
+		<a href="/browserplayer" target="_blank" rel="noopener">[% "PLUGIN_BROWSERPLAYER_OPEN_LINK" | string %]</a>
+	[% END %]
+
+	[% WRAPPER setting title="PLUGIN_BROWSERPLAYER_CONNECTED" desc="" %]
+		[% IF browsers.size %]
+			[% FOREACH b = browsers %]<div>[% b.name | html %] <small>([% b.id | html %])</small></div>[% END %]
+		[% ELSE %]
+			[% "PLUGIN_BROWSERPLAYER_NONE" | string %]
+		[% END %]
+	[% END %]
+
+[% PROCESS settings/footer.html %]
