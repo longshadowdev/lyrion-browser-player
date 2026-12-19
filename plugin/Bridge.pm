@@ -6,9 +6,10 @@ package Plugins::BrowserPlayer::Bridge;
 # localStorage) we open a normal SlimProto connection to this server's own
 # player port (3483) and act like a Squeezebox would: send HELO, answer
 # heartbeats, and turn the server's strm/audg/setd frames into small JSON
-# commands. The browser long-polls /browserplayer/api for those commands and
-# plays the audio from /stream.mp3 with an <audio> element, posting back
-# events (started, ended, paused...) that we report to LMS as STAT frames.
+# commands. The browser (player.js, loaded into Material by MaterialHook.pm)
+# long-polls /browserplayer/api for those commands and plays the audio from
+# /stream.mp3 with an <audio> element, posting back events (started, ended,
+# paused...) that we report to LMS as STAT frames.
 #
 # This program is free software; you can redistribute it and/or
 # modify it under the terms of the GNU General Public License,
@@ -19,9 +20,7 @@ use strict;
 use IO::Socket::INET;
 use Socket qw(inet_ntoa);
 use Time::HiRes;
-use File::Basename qw(dirname);
-use File::Spec::Functions qw(catfile);
-use HTTP::Status qw(RC_OK RC_BAD_REQUEST RC_NOT_FOUND);
+use HTTP::Status qw(RC_OK RC_BAD_REQUEST RC_MOVED_TEMPORARILY);
 use JSON::XS::VersionOneAndTwo;
 
 use Slim::Networking::Select;
@@ -53,7 +52,7 @@ sub init {
 	});
 
 	Slim::Web::Pages->addRawFunction(qr{^/browserplayer/api$}, \&handleApi);
-	Slim::Web::Pages->addRawFunction(qr{^/browserplayer/?$}, \&handlePage);
+	Slim::Web::Pages->addRawFunction(qr{^/browserplayer/?$}, \&handleShortcut);
 
 	Slim::Utils::Timers::setTimer(undef, Time::HiRes::time() + 10, \&_reap);
 	Slim::Utils::Timers::setTimer(undef, Time::HiRes::time() + 1, \&_tick);
@@ -65,33 +64,14 @@ sub shutdown {
 
 sub sessions { values %sessions }
 
-# The player page, at the short address /browserplayer. Its script is served
-# as a static file from HTML/EN/plugins/BrowserPlayer/player.js.
-my $pageFile = catfile(dirname(__FILE__), 'HTML', 'EN', 'plugins', 'BrowserPlayer', 'index.html');
-
-sub handlePage {
+# /browserplayer opens Material and selects this browser as the player.
+sub handleShortcut {
 	my ($httpClient, $response) = @_;
 
-	my $body;
-	if (open my $fh, '<:raw', $pageFile) {
-		local $/;
-		$body = <$fh>;
-		close $fh;
-	}
-
-	if (!defined $body) {
-		$log->error("Can't read $pageFile: $!");
-		$body = 'Browser Player page not found';
-		$response->code(RC_NOT_FOUND);
-		$response->content_type('text/plain');
-	}
-	else {
-		$response->code(RC_OK);
-		$response->content_type('text/html; charset=utf-8');
-	}
-
-	$response->header('Cache-Control' => 'no-cache');
-	$response->content_length(length $body);
+	my $body = '';
+	$response->code(RC_MOVED_TEMPORARILY);
+	$response->header(Location => '/material/?browserplayer');
+	$response->content_length(0);
 
 	Slim::Web::HTTP::addHTTPResponse($httpClient, $response, \$body);
 }

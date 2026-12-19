@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<extension>
+	<id>00000000-0000-4000-8000-00000000fa4e</id>
+	<name>Fake Material (tests only)</name>
+	<module>Plugins::MaterialSkin::Plugin</module>
+	<version>0.0.1</version>
+	<description>Test stand-in for the Material skin, used by t/smoke.sh</description>
+	<creator>tests</creator>
+	<defaultState>enabled</defaultState>
+	<targetApplication>
+		<id>Lyrion Music Server</id>
+		<minVersion>8.3</minVersion>
+		<maxVersion>*</maxVersion>
+	</targetApplication>
+</extension>

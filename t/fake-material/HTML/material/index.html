@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Fake Material</title></head>
+<body>
+<p>Test stand-in for the Material skin.</p>
+<script>
+// Minimal stand-in for Material's event bus and player store: the player list
+// comes from the server, and setPlayer selects a listed player.
+window.bus = {
+	selected: [],
+	$store: { state: { players: [], player: null } },
+	$emit(event, id) {
+		if (event !== 'setPlayer') return;
+		const p = this.$store.state.players.find(x => x.id === id);
+		if (p) { this.$store.state.player = p; this.selected.push(id); }
+	},
+};
+async function refreshPlayers() {
+	const r = await fetch('/jsonrpc.js', { method: 'POST', body: JSON.stringify({ id: 1, method: 'slim.request', params: ['', ['players', 0, 99]] }) });
+	const j = await r.json();
+	bus.$store.state.players = (j.result.players_loop || []).map(p => ({ id: p.playerid, name: p.name }));
+}
+refreshPlayers();
+setInterval(refreshPlayers, 1000);
+</script>
+[% PERL %]
+foreach my $js (@{ Plugins::MaterialSkin::Plugin->getPluginJS() }) {
+	print "<script src=\"$js\"></script>";
+}
+[% END %]
+<script src="material/custom.js"></script>
+</body>
+</html>
